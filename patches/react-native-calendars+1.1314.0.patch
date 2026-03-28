@@ -1,0 +1,19 @@
+diff --git a/node_modules/react-native-calendars/src/calendar-list/index.js b/node_modules/react-native-calendars/src/calendar-list/index.js
+index 6cf1b71..1de9c6a 100644
+--- a/node_modules/react-native-calendars/src/calendar-list/index.js
++++ b/node_modules/react-native-calendars/src/calendar-list/index.js
+@@ -170,9 +170,11 @@ const CalendarList = (props, ref) => {
+     }, [horizontal, calendarStyle, calendarWidth, testID, getMarkedDatesForItem, isDateInRange, calendarProps]);
+     const renderStaticHeader = () => {
+         if (shouldUseStaticHeader) {
+-            const onHeaderLayoutToPass = shouldMeasureHeader.current ? onHeaderLayout : undefined;
+-            shouldMeasureHeader.current = false;
+-            return (<CalendarHeader {...headerProps} testID={`${testID}.staticHeader`} style={staticHeaderStyle} month={currentMonth} addMonth={addMonth} onHeaderLayout={onHeaderLayoutToPass} accessibilityElementsHidden={accessibilityElementsHidden} // iOS
++            // Fix: always pass onHeaderLayout — React 19 StrictMode double-invokes renders,
++            // consuming shouldMeasureHeader.current=true on the discarded pass so the committed
++            // render's CalendarHeader gets undefined → onHeaderLayout never fires → headerHeight
++            // stays 0 → ExpandableCalendar containerStyle applies opacity:0.
++            return (<CalendarHeader {...headerProps} testID={`${testID}.staticHeader`} style={staticHeaderStyle} month={currentMonth} addMonth={addMonth} onHeaderLayout={onHeaderLayout} accessibilityElementsHidden={accessibilityElementsHidden} // iOS
+              importantForAccessibility={importantForAccessibility} // Android
+             />);
+         }
